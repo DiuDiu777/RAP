@@ -1,4 +1,5 @@
 use super::statistic::Statistics;
+use crate::util::fn_info::is_public_or_exported;
 
 use rustc_hir::{
     BodyId, FnDecl,
@@ -13,7 +14,7 @@ use rustc_span::Span;
 
 pub struct FnVisitor<'tcx> {
     tcx: TyCtxt<'tcx>,
-    stats: Statistics<'tcx>,
+    stats: Statistics,
 }
 
 fn is_api_public(fn_def_id: impl Into<DefId>, tcx: TyCtxt<'_>) -> bool {
@@ -25,8 +26,7 @@ fn is_api_public(fn_def_id: impl Into<DefId>, tcx: TyCtxt<'_>) -> bool {
         tcx.def_path_str(fn_def_id),
         tcx.effective_visibilities(()).effective_vis(local_id)
     );
-    tcx.effective_visibilities(()).is_directly_public(local_id)
-        || tcx.effective_visibilities(()).is_exported(local_id)
+    is_public_or_exported(tcx, local_id)
 }
 
 impl<'tcx> FnVisitor<'tcx> {
@@ -36,7 +36,7 @@ impl<'tcx> FnVisitor<'tcx> {
             stats: Statistics::default(),
         }
     }
-    pub fn statistic(self) -> Statistics<'tcx> {
+    pub fn statistic(self) -> Statistics {
         self.stats
     }
     fn work_at_fn<'v>(
@@ -139,7 +139,7 @@ impl<'tcx> Visitor<'tcx> for FnVisitor<'tcx> {
     fn visit_block(&mut self, b: &'tcx rustc_hir::Block<'tcx>) -> Self::Result {
         let r = b.rules;
         if matches!(r, rustc_hir::BlockCheckMode::UnsafeBlock(_)) {
-            self.stats.unsafe_block.push(*b)
+            self.stats.unsafe_block_count += 1;
         }
         walk_block(self, b);
     }

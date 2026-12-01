@@ -1,4 +1,4 @@
-use rustc_hir::{Safety, def::DefKind, def_id::DefId};
+use rustc_hir::{Safety, def::DefKind, def_id::{DefId, LocalDefId}};
 use rustc_middle::ty::{self, AssocKind, Mutability, TyCtxt, TyKind};
 use rustc_public::{CrateDef, rustc_internal};
 use rustc_span::{kw, sym};
@@ -297,6 +297,11 @@ pub fn get_ptr_deref_dummy_def_id(tcx: TyCtxt<'_>) -> Option<DefId> {
 
         (name.as_str() == "__raw_ptr_deref_dummy").then_some(def_id)
     })
+}
+
+pub(crate) fn is_public_or_exported(tcx: TyCtxt<'_>, local_id: LocalDefId) -> bool {
+    let visibilities = tcx.effective_visibilities(());
+    visibilities.is_directly_public(local_id) || visibilities.is_exported(local_id)
 }
 
 pub fn is_externally_reachable(tcx: TyCtxt<'_>, def_id: DefId) -> bool {

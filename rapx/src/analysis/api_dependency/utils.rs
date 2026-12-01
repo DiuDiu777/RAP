@@ -1,6 +1,6 @@
 #![allow(warnings, unused)]
 use super::fuzzable;
-use crate::compat::GenericArgsRef;
+use crate::{compat::GenericArgsRef, util::fn_info::is_public_or_exported};
 
 use rustc_hir::def_id::DefId;
 use rustc_middle::ty::{self, FnSig, GenericArgKind, Ty, TyCtxt, TyKind};
@@ -16,8 +16,7 @@ pub fn is_def_id_public(fn_def_id: impl Into<DefId>, tcx: TyCtxt<'_>) -> bool {
         tcx.effective_visibilities(()).effective_vis(local_id)
     );
 
-    tcx.effective_visibilities(()).is_directly_public(local_id)
-        || tcx.effective_visibilities(()).is_exported(local_id)
+    is_public_or_exported(tcx, local_id)
 }
 
 pub fn is_fuzzable_ty<'tcx>(ty: Ty<'tcx>, tcx: TyCtxt<'tcx>) -> bool {
