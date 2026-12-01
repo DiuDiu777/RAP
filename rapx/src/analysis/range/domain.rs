@@ -44,7 +44,6 @@ pub struct ConstraintGraph<'tcx, T: IntervalArithmetic + ConstConvert + Debug> {
     pub usemap: UseMap<'tcx>, // Map from variables to operations where variables are used
     pub symbmap: SymbMap<'tcx>, // Map from variables to operations where they appear as bounds
     pub values_branchmap: HashMap<&'tcx Place<'tcx>, ValueBranchMap<'tcx, T>>, // Store intervals, basic blocks, and branches
-    constant_vector: Vec<T>, // Vector for constants from an SCC
 
     pub essa: DefId,
     pub ssa: DefId,
@@ -91,7 +90,6 @@ where
             usemap: UseMap::new(),
             symbmap: SymbMap::new(),
             values_branchmap: ValuesBranchMap::new(),
-            constant_vector: Vec::new(),
             essa,
             ssa,
             index: 0,
@@ -124,7 +122,6 @@ where
             usemap: UseMap::new(),
             symbmap: SymbMap::new(),
             values_branchmap: ValuesBranchMap::new(),
-            constant_vector: Vec::new(),
             essa: self_def_id, // Assuming essa is the same as self_def_id
             ssa: self_def_id,  // Assuming ssa is the same as self_def_id
             index: 0,

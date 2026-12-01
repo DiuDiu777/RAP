@@ -13,12 +13,10 @@ use std::collections::{HashMap, HashSet, VecDeque};
 pub struct Replacer<'tcx> {
     pub(crate) tcx: TyCtxt<'tcx>,
     pub(crate) ssatransformer: super::ssa_transformer::SSATransformer<'tcx>,
-    pub(crate) new_local_collection: HashSet<Local>,
     pub(crate) new_locals_to_declare: HashMap<Local, Local>,
 }
 impl<'tcx> Replacer<'tcx> {
     pub fn insert_phi_statment(&mut self, body: &mut Body<'tcx>) {
-        for (block_index, blockdata) in body.basic_blocks.iter_enumerated() {}
         let mut phi_functions: HashMap<BasicBlock, HashSet<Local>> = HashMap::new();
         for bb in body.basic_blocks.indices() {
             phi_functions.insert(bb, HashSet::new());
@@ -53,14 +51,9 @@ impl<'tcx> Replacer<'tcx> {
 
         for (block, vars) in phi_functions {
             for var in vars.clone() {
-                let decl = body.local_decls[var].clone();
-                // let new_var = body.local_decls.push(decl);
-
-                // print!("body.local_decls.len():{:?}\n", body.local_decls.len());
-                let predecessors = body.basic_blocks.predecessors()[block].clone();
-
-                let mut operands = IndexVec::with_capacity(predecessors.len());
-                for _ in 0..predecessors.len() {
+                let predecessor_count = body.basic_blocks.predecessors()[block].len();
+                let mut operands = IndexVec::with_capacity(predecessor_count);
+                for _ in 0..predecessor_count {
                     operands.push(Operand::Copy(Place::from(var)));
                 }
                 let phi_stmt: Statement<'_> = Statement::new(

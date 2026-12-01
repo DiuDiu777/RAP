@@ -223,7 +223,6 @@ impl<'tcx> PassRunner<'tcx> {
         let mut replacer = replacer::Replacer {
             tcx: self.tcx,
             ssatransformer,
-            new_local_collection: HashSet::default(),
             new_locals_to_declare: HashMap::default(),
         };
         replacer.insert_phi_statment(body);
