@@ -3,7 +3,7 @@ use cargo_metadata::{
     camino::{Utf8Path, Utf8PathBuf},
 };
 use rapx::util::log::rap_error_and_exit;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Run cargo check in each member folder under current workspace.
 pub fn shallow_run() {
@@ -63,13 +63,25 @@ fn workspace(cargo_toml: &Utf8Path) -> Metadata {
 
 fn workspaces(cargo_tomls: &[Utf8PathBuf]) -> Workspaces {
     let mut map = BTreeMap::new();
+    let mut known_manifests = BTreeSet::new();
     for cargo_toml in cargo_tomls {
-        let metadata = workspace(cargo_toml);
-        let root = &metadata.workspace_root;
-        // The workspace_root and members are the same for each member package
-        if !map.contains_key(root) {
-            map.insert(root.clone(), metadata);
+        if known_manifests.contains(cargo_toml) {
+            continue;
         }
+
+        let metadata = workspace(cargo_toml);
+        let root_manifest = metadata.workspace_root.join("Cargo.toml");
+        known_manifests.extend(
+            std::iter::once(root_manifest.as_path())
+                .chain(
+                    metadata
+                        .workspace_packages()
+                        .into_iter()
+                        .map(|pkg| pkg.manifest_path.as_path()),
+                )
+                .filter_map(|manifest| manifest.canonicalize_utf8().ok()),
+        );
+        map.entry(metadata.workspace_root.clone()).or_insert(metadata);
     }
 
     map
