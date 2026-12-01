@@ -59,8 +59,11 @@ pub fn is_build_script(args: &[String]) -> bool {
             .unwrap_or_else(|err| {
                 rap_error_and_exit(format!("Invalid build-script targets: {err}"))
             });
+    let Some(crate_name) = option(args, "--crate-name") else {
+        return false;
+    };
     scripts.iter().any(|(package, name, source)| {
-        option(args, "--crate-name") == Some(name.as_str())
+        crate_name == name
             && same_path(&manifest, Path::new(package))
             && args
                 .iter()
