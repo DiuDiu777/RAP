@@ -27,13 +27,11 @@ impl<'b, 'tcx> CallGraphVisitor<'b, 'tcx> {
         }
     }
 
-    fn add_fn_call(&mut self, callee_def_id: DefId, terminator: &'tcx mir::Terminator<'tcx>) {
-        self.call_graph_info.register_fn(callee_def_id);
-        self.call_graph_info.add_function_call(
-            self.def_id,
-            callee_def_id,
-            Some(terminator),
-        );
+    fn add_fn_call(&mut self, callee_def_id: DefId, terminator: &'tcx mir::Terminator<'tcx>) -> bool {
+        let newly_registered = self.call_graph_info.register_fn(callee_def_id);
+        self.call_graph_info
+            .add_function_call(self.def_id, callee_def_id, Some(terminator));
+        newly_registered
     }
 
     fn handle_fn_call(
@@ -55,13 +53,8 @@ impl<'b, 'tcx> CallGraphVisitor<'b, 'tcx> {
         stub_def_id: DefId, // Callee is the dynamic call stub, i.e. the fn definition in trait
         terminator: &'tcx mir::Terminator<'tcx>,
     ) {
-        // Step 1: Add an edge from caller to the virtual function (stub);
-        // If the DefId exists, we assume that stub has been analyzed.
-        let visited = !self.call_graph_info.register_fn(stub_def_id);
-        self.add_fn_call(stub_def_id, terminator);
-
-        // If this function has already been analyzed, return;
-        if visited {
+        // Record every call edge and resolve the stub's implementations on first registration.
+        if !self.add_fn_call(stub_def_id, terminator) {
             return;
         }
 

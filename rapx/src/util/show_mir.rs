@@ -134,11 +134,7 @@ impl<'tcx> MirDisplay for BasicBlockData<'tcx> {
         for stmt in self.statements.iter() {
             s += &format!("{}{}", stmt.display(), NEXT_LINE);
         }
-        s += &format!(
-            "{}{}",
-            self.rapx_terminator().clone().display(),
-            NEXT_LINE
-        );
+        s += &format!("{}{}", self.rapx_terminator().display(), NEXT_LINE);
         s
     }
 }

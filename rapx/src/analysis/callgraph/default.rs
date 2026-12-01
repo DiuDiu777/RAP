@@ -25,17 +25,14 @@ impl<'tcx> Analysis for CallGraphAnalyzer<'tcx> {
 
 impl<'tcx> CallGraphAnalysis for CallGraphAnalyzer<'tcx> {
     fn get_fn_calls(&self) -> FnCallMap {
-        let fn_calls: HashMap<DefId, Vec<DefId>> = self
-            .graph
+        self.graph
             .fn_calls
-            .clone()
-            .into_iter()
-            .map(|(caller, callees)| {
-                let callee_ids = callees.into_iter().map(|(did, _)| did).collect::<Vec<_>>();
+            .iter()
+            .map(|(&caller, callees)| {
+                let callee_ids = callees.iter().map(|&(callee, _)| callee).collect();
                 (caller, callee_ids)
             })
-            .collect();
-        fn_calls
+            .collect()
     }
 }
 
